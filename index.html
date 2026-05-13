@@ -1,0 +1,2678 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Building Trusted, High-Quality OAC AI Assistant and Agents | Enhanced Runbook</title>
+  <meta name="author" content="Ravi Bhuma">
+  <meta name="description" content="A lifecycle guide for building trusted Oracle Analytics Cloud AI Assistant and Agent experiences.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700;8..60,800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f0f4ef;
+      --paper: #ffffff;
+      --ink: #1f2520;
+      --muted: #607061;
+      --line: #dfe1d9;
+      --green: #1b7b34;
+      --green-dark: #123d22;
+      --teal: #0a7b6f;
+      --gold: #d4770c;
+      --blue: #0572ce;
+      --red: #b8422c;
+      --violet: #5b4aa0;
+      --soft-green: #eff8f0;
+      --soft-teal: #ecfbf8;
+      --soft-gold: #fff5df;
+      --soft-blue: #eef7ff;
+      --soft-red: #fff0ec;
+      --soft-violet: #f4f2ff;
+      --shadow: 0 26px 70px rgba(31, 37, 32, 0.14);
+      --radius: 14px;
+      --radius-lg: 18px;
+      --focus: 0 0 0 3px rgba(5, 114, 206, 0.24);
+      --font-readable: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+      --font-ui: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+      --font-display: "Source Serif 4", Georgia, serif;
+    }
+
+    body.dark-mode {
+      --bg: #101715;
+      --paper: #151d1a;
+      --ink: #f4f8f1;
+      --muted: #b6c5b7;
+      --line: #2d3934;
+      --green: #58b46e;
+      --green-dark: #e2f3df;
+      --teal: #4fc0b3;
+      --gold: #f1ae49;
+      --blue: #61a8ea;
+      --red: #ee866e;
+      --violet: #aa9af0;
+      --soft-green: #15281c;
+      --soft-teal: #132927;
+      --soft-gold: #2c2212;
+      --soft-blue: #132337;
+      --soft-red: #311b17;
+      --soft-violet: #211d35;
+      --shadow: 0 26px 70px rgba(0, 0, 0, 0.36);
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      background:
+        radial-gradient(circle at 10% 12%, rgba(27,123,52,0.16), transparent 30%),
+        radial-gradient(circle at 88% 10%, rgba(10,123,111,0.13), transparent 28%),
+        linear-gradient(135deg, #f7f8f5, var(--bg));
+      color: var(--ink);
+      font-family: var(--font-readable);
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+    }
+
+    p,
+    li {
+      line-height: 1.5;
+    }
+
+    .icon-sprite { display: none; }
+
+    .glyph {
+      width: 1em;
+      height: 1em;
+      display: block;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .reading-progress {
+      position: fixed;
+      inset: 0 0 auto;
+      height: 4px;
+      z-index: 30;
+      background: transparent;
+      pointer-events: none;
+    }
+
+    .reading-progress span {
+      display: block;
+      width: 0;
+      height: 100%;
+      background: linear-gradient(90deg, var(--green), var(--teal), var(--gold));
+      box-shadow: 0 0 18px rgba(27, 123, 52, 0.28);
+    }
+
+    .runbook-topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      display: grid;
+      grid-template-columns: minmax(220px, 1fr) minmax(360px, 720px) auto;
+      gap: 18px;
+      align-items: center;
+      padding: 10px 22px;
+      border-bottom: 1px solid rgba(31,37,32,0.08);
+      background: rgba(255,255,255,0.80);
+      backdrop-filter: saturate(140%) blur(14px);
+      box-shadow: none;
+    }
+
+    .topbar-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--green-dark);
+      text-decoration: none;
+      font-weight: 800;
+      letter-spacing: 0;
+      min-width: 0;
+    }
+
+    .topbar-brand .mini-icon {
+      margin: 0;
+      width: 32px;
+      height: 32px;
+      border-radius: var(--radius);
+    }
+
+    .topbar-brand span:last-child {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .runbook-search {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 42px;
+      padding: 0 13px;
+      border: 1px solid rgba(31,37,32,0.12);
+      border-radius: 10px;
+      background: #fff;
+      color: var(--muted);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.34);
+    }
+
+    .runbook-search .glyph {
+      width: 18px;
+      height: 18px;
+      flex: 0 0 auto;
+    }
+
+    .runbook-search input {
+      width: 100%;
+      min-width: 0;
+      border: 0;
+      outline: 0;
+      color: var(--ink);
+      background: transparent;
+      font: 600 14px/1.2 var(--font-ui);
+    }
+
+    .runbook-search:focus-within {
+      border-color: color-mix(in srgb, var(--blue) 58%, var(--line));
+      box-shadow: var(--focus);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .completion-meter {
+      min-width: 78px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .tool-button,
+    .link-button,
+    .phase-check,
+    .back-to-top {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 38px;
+      border: 1px solid rgba(31,37,32,0.12);
+      border-radius: 10px;
+      background: #fff;
+      color: var(--green-dark);
+      font: 700 13px/1 var(--font-ui);
+      cursor: pointer;
+      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+    }
+
+    .tool-button {
+      width: 40px;
+      padding: 0;
+    }
+
+    .tool-button .glyph,
+    .link-button .glyph,
+    .phase-check .glyph,
+    .back-to-top .glyph {
+      width: 17px;
+      height: 17px;
+      stroke-width: 2.25;
+    }
+
+    .tool-button:hover,
+    .link-button:hover,
+    .phase-check:hover,
+    .back-to-top:hover {
+      transform: translateY(-1px);
+      color: #fff;
+      background: var(--green-dark);
+      border-color: var(--green-dark);
+      box-shadow: 0 8px 22px rgba(31,37,32,0.10);
+    }
+
+    .tool-button:focus-visible,
+    .link-button:focus-visible,
+    .phase-check:focus-visible,
+    .back-to-top:focus-visible,
+    .nav-tile:focus-visible,
+    .hero-button:focus-visible {
+      outline: none;
+      box-shadow: var(--focus);
+    }
+
+    .page {
+      width: min(1540px, calc(100vw - 48px));
+      margin: 28px auto;
+      background: var(--paper);
+      border: 1px solid rgba(31,37,32,0.12);
+      border-radius: 0;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .hero {
+      position: relative;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 430px;
+      gap: 34px;
+      align-items: center;
+      padding: 40px 44px 36px;
+      color: #fff;
+      background:
+        linear-gradient(135deg, rgba(18,61,34,0.98), rgba(27,123,52,0.94) 48%, rgba(10,123,111,0.94)),
+        linear-gradient(90deg, rgba(212,119,12,0.22), transparent);
+    }
+
+    .hero:before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.09) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.08) 1px, transparent 1px);
+      background-size: 42px 42px;
+      mask-image: linear-gradient(90deg, rgba(0,0,0,0.62), transparent 82%);
+      pointer-events: none;
+      animation: gridDrift 24s linear infinite;
+    }
+
+    .hero > * { position: relative; }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .icon-box,
+    .tile-icon,
+    .step-icon,
+    .mini-icon {
+      display: grid;
+      place-items: center;
+      color: #fff;
+      box-shadow: 0 10px 24px rgba(31,37,32,0.15);
+      flex: 0 0 auto;
+    }
+
+    .icon-box {
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      background: rgba(255,255,255,0.14);
+      border: 1px solid rgba(255,255,255,0.24);
+      font-size: 23px;
+      animation: iconFloat 5s ease-in-out infinite;
+    }
+
+    .brand-label {
+      font-size: 13px;
+      font-weight: 850;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.94);
+    }
+
+    .brand-sub {
+      margin-top: 2px;
+      color: rgba(255,255,255,0.86);
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    h1 {
+      margin: 0;
+      max-width: 980px;
+      font-family: var(--font-display);
+      font-size: clamp(48px, 4.5vw, 74px);
+      line-height: 0.96;
+      letter-spacing: 0;
+      font-weight: 740;
+      text-wrap: balance;
+    }
+
+    h1 .title-accent {
+      color: #ffd477;
+      text-shadow: none;
+    }
+
+    h1 .title-cool {
+      color: #aaf5ed;
+      text-shadow: none;
+    }
+
+    h1 .oracle-red {
+      color: #c74634;
+      text-shadow: none;
+    }
+
+    h1 .assistant-soft {
+      color: #b9eadf;
+      text-shadow: none;
+    }
+
+    h1 .agents-soft {
+      color: #c7d8ff;
+      text-shadow: none;
+    }
+
+    .hero-copy {
+      margin: 18px 0 0;
+      max-width: 980px;
+      color: rgba(255,255,255,0.90);
+      font-size: 21px;
+      line-height: 1.34;
+      font-weight: 600;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 24px;
+    }
+
+    .hero-button {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 0 16px;
+      border-radius: var(--radius);
+      color: #fff;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 700;
+      border: 1px solid rgba(255,255,255,0.32);
+      background: rgba(255,255,255,0.12);
+      transition: transform 0.16s ease, background 0.16s ease;
+    }
+
+    .hero-button.primary {
+      color: #ffffff;
+      background: #b85c4c;
+      border-color: #b85c4c;
+    }
+
+    .hero-button.secondary {
+      color: #ffffff;
+      background: #2f78b7;
+      border-color: #2f78b7;
+    }
+
+    .hero-button.tertiary {
+      color: #ffffff;
+      background: #2f6f58;
+      border-color: #2f6f58;
+    }
+
+    .hero-button:hover {
+      transform: translateY(-2px);
+      background: rgba(255,255,255,0.20);
+    }
+
+    .hero-button.primary:hover {
+      background: #9f493d;
+      border-color: #9f493d;
+    }
+
+    .hero-button.secondary:hover {
+      background: #24649c;
+      border-color: #24649c;
+    }
+
+    .hero-button.tertiary:hover {
+      background: #255a47;
+      border-color: #255a47;
+    }
+
+    .hero-button .glyph {
+      width: 18px;
+      height: 18px;
+    }
+
+    .download-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      min-height: 44px;
+      margin-top: 14px;
+      padding: 0 16px;
+      border-radius: var(--radius);
+      color: #ffffff;
+      background: #0e3d26;
+      border: 1px solid #0e3d26;
+      text-decoration: none;
+      font-weight: 700;
+      box-shadow: 0 10px 24px rgba(23,33,28,0.10);
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .download-link:visited,
+    .download-link:active {
+      color: #ffffff;
+    }
+
+    .download-link:hover {
+      color: #ffffff;
+      background: #145b36;
+      border-color: #145b36;
+      transform: translateY(-2px);
+      box-shadow: 0 14px 30px rgba(23,33,28,0.14);
+    }
+
+    .setup-card a.download-link,
+    .setup-card a.download-link:visited,
+    .setup-card a.download-link:hover,
+    .setup-card a.download-link:active {
+      color: #ffffff;
+    }
+
+    .download-link .glyph {
+      width: 18px;
+      height: 18px;
+    }
+
+    .hero-panel {
+      background: rgba(255,255,255,0.96);
+      color: var(--ink);
+      border-radius: 18px;
+      padding: 24px;
+      border: 1px solid rgba(255,255,255,0.38);
+      box-shadow: 0 18px 42px rgba(0,0,0,0.14);
+    }
+
+    .hero-panel h2 {
+      margin: 0 0 14px;
+      color: var(--green-dark);
+      font-size: 17px;
+      line-height: 1.12;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-weight: 850;
+    }
+
+    .outcome-list {
+      display: grid;
+      gap: 10px;
+      margin: 0;
+    }
+
+    .outcome-item {
+      display: grid;
+      grid-template-columns: 34px 1fr;
+      gap: 11px;
+      align-items: start;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #f8faf7;
+    }
+
+    .outcome-marker {
+      display: grid;
+      place-items: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      color: #ffffff;
+      background: var(--outcome-color, var(--green));
+      font: 800 13px/1 var(--font-ui);
+    }
+
+    .outcome-item strong {
+      display: block;
+      color: var(--ink);
+      font-size: 15px;
+      line-height: 1.25;
+    }
+
+    .outcome-item span:last-child {
+      display: block;
+      margin-top: 3px;
+      color: var(--muted);
+      font-size: 13.5px;
+      font-weight: 540;
+      line-height: 1.35;
+    }
+
+    .outcome-item:nth-child(1) { --outcome-color: #b85c4c; }
+    .outcome-item:nth-child(2) { --outcome-color: #2f78b7; }
+    .outcome-item:nth-child(3) { --outcome-color: #2f6f58; }
+    .outcome-item:nth-child(4) { --outcome-color: #d99a2b; }
+
+    .hero-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
+    }
+
+    .hero-metric {
+      padding: 12px;
+      border-radius: var(--radius);
+      background: #f8faf7;
+      border: 1px solid var(--line);
+    }
+
+    .hero-metric strong {
+      display: block;
+      color: var(--green-dark);
+      font-size: 24px;
+      line-height: 1;
+    }
+
+    .hero-metric span {
+      display: block;
+      margin-top: 5px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 1.2;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .command-strip {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 1px;
+      background: var(--line);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .command-item {
+      min-height: 118px;
+      padding: 20px 22px;
+      background: var(--paper);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .command-item:before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto;
+      height: 5px;
+      background: var(--tile-accent, var(--green));
+    }
+
+    .command-item:after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, var(--tile-soft, transparent), transparent 62%);
+      pointer-events: none;
+    }
+
+    .command-item > * {
+      position: relative;
+    }
+
+    .command-item:nth-child(1) { --tile-accent: #146fd5; --tile-soft: rgba(20,111,213,0.12); }
+    .command-item:nth-child(2) { --tile-accent: #18844a; --tile-soft: rgba(24,132,74,0.13); }
+    .command-item:nth-child(3) { --tile-accent: #dc8417; --tile-soft: rgba(220,132,23,0.14); }
+    .command-item:nth-child(4) { --tile-accent: #087f75; --tile-soft: rgba(8,127,117,0.13); }
+    .command-item:nth-child(5) { --tile-accent: #5b4aa0; --tile-soft: rgba(91,74,160,0.12); }
+
+    .command-item span {
+      display: block;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .command-item strong {
+      display: block;
+      margin-top: 8px;
+      color: var(--ink);
+      font-size: 19px;
+      line-height: 1.24;
+      font-weight: 750;
+    }
+
+    .command-item p {
+      margin: 7px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 540;
+      line-height: 1.52;
+    }
+
+    .green { background: linear-gradient(135deg, var(--green), #2d8c50); }
+    .teal { background: linear-gradient(135deg, var(--teal), #1ba293); }
+    .gold { background: linear-gradient(135deg, var(--gold), #f0a527); }
+    .blue { background: linear-gradient(135deg, var(--blue), #3b9ae8); }
+    .red { background: linear-gradient(135deg, var(--red), #db684f); }
+    .violet { background: linear-gradient(135deg, var(--violet), #8573d6); }
+
+    .index-band {
+      display: grid;
+      grid-template-columns: 230px 1fr;
+      gap: 24px;
+      align-items: start;
+      padding: 24px 44px;
+      background: #f7f8f5;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .index-intro span {
+      display: inline-block;
+      color: var(--green-dark);
+      font: 850 11px/1.2 var(--font-ui);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .index-intro h2 {
+      margin: 7px 0 8px;
+      font-family: var(--font-display);
+      font-size: 31px;
+      line-height: 1;
+      font-weight: 680;
+      letter-spacing: 0;
+    }
+
+    .index-intro p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14.5px;
+      font-weight: 540;
+      line-height: 1.52;
+    }
+
+    .quick-nav {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 14px;
+      padding: 0;
+      background: transparent;
+    }
+
+    .nav-tile {
+      display: grid;
+      grid-template-columns: 52px 1fr;
+      gap: 14px;
+      align-items: center;
+      min-height: 88px;
+      padding: 16px;
+      color: var(--ink);
+      text-decoration: none;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: #fff;
+      box-shadow: 0 8px 22px rgba(31,37,32,0.05);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .nav-tile:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 14px 28px rgba(31,37,32,0.10);
+    }
+
+    .nav-tile.is-active {
+      border-color: color-mix(in srgb, var(--green) 46%, var(--line));
+      box-shadow: 0 14px 30px rgba(27,123,52,0.14);
+    }
+
+    .tile-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      font-size: 26px;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      margin-top: 0;
+    }
+
+    .tile-icon .glyph {
+      width: 32px;
+      height: 32px;
+      stroke-width: 2.25;
+    }
+
+    .nav-tile > span:not(.tile-icon) {
+      display: block;
+      color: var(--ink);
+      margin-top: 0;
+    }
+
+    .nav-tile > span:not(.tile-icon) strong {
+      display: block;
+      font-size: 14.5px;
+      line-height: 1.15;
+      font-weight: 800;
+    }
+
+    .nav-tile > span:not(.tile-icon) span {
+      display: block;
+      margin-top: 2px;
+      color: var(--muted);
+      font-size: 12.5px;
+      line-height: 1.3;
+      font-weight: 550;
+    }
+
+    .content {
+      padding: 34px 44px 38px;
+      background: linear-gradient(180deg, #ffffff, #fbfcfa);
+      scroll-margin-top: 86px;
+    }
+
+    .section-title {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .step-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      font-size: 22px;
+    }
+
+    .section-title h2 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 34px;
+      line-height: 1;
+      font-weight: 680;
+      letter-spacing: 0;
+    }
+
+    .section-title p {
+      margin: 5px 0 0;
+      color: var(--muted);
+      font-size: 15px;
+      font-weight: 550;
+      line-height: 1.45;
+    }
+
+    .section-title {
+      position: relative;
+    }
+
+    .section-title .link-button {
+      margin-left: auto;
+      padding: 0 12px;
+      color: var(--muted);
+      background: #fff;
+      white-space: nowrap;
+    }
+
+    .lifecycle-card {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      box-shadow: 0 10px 26px rgba(31,37,32,0.07);
+      padding: 22px;
+      overflow-x: auto;
+    }
+
+    .flow-svg {
+      width: 100%;
+      min-width: 1100px;
+      height: auto;
+      display: block;
+    }
+
+    .lane {
+      fill: #f8faf7;
+      stroke: #dfe1d9;
+      stroke-width: 1.2;
+    }
+
+    .lane-label {
+      font-family: var(--font-ui);
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.12em;
+      fill: #607061;
+    }
+
+    .node {
+      stroke: rgba(31,37,32,0.15);
+      stroke-width: 1.2;
+      filter: drop-shadow(0 8px 14px rgba(31,37,32,0.08));
+    }
+
+    .flow-stage {
+      animation: stagePulse 12s ease-in-out infinite;
+      animation-delay: var(--stage-delay, 0s);
+    }
+
+    .stage-1 { --stage-delay: 0s; }
+    .stage-2 { --stage-delay: 1s; }
+    .stage-3 { --stage-delay: 2s; }
+    .stage-4 { --stage-delay: 3s; }
+    .stage-5 { --stage-delay: 4s; }
+    .stage-6 { --stage-delay: 5s; }
+    .stage-7 { --stage-delay: 6s; }
+    .stage-8 { --stage-delay: 7s; }
+    .stage-9 { --stage-delay: 8s; }
+    .stage-10 { --stage-delay: 9s; }
+
+    .node-title {
+      font-family: var(--font-ui);
+      font-size: 16.5px;
+      font-weight: 740;
+      fill: #1f2520;
+    }
+
+    .node-text {
+      font-family: var(--font-ui);
+      font-size: 12.6px;
+      font-weight: 540;
+      fill: #607061;
+    }
+
+    .arrow {
+      fill: none;
+      stroke: #829082;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      animation: arrowBreathe 4.5s ease-in-out infinite;
+    }
+
+    .arrow-dashed {
+      fill: none;
+      stroke: #1b7b34;
+      stroke-width: 2.4;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-dasharray: 7 7;
+      animation: dashFlow 1.9s linear infinite;
+    }
+
+    .flow-pill {
+      fill: #fff;
+      stroke: #dfe1d9;
+      stroke-width: 1.1;
+      filter: drop-shadow(0 6px 12px rgba(31,37,32,0.07));
+      animation: pillGlow 8s ease-in-out infinite;
+    }
+
+    .flow-pill-text {
+      font-family: var(--font-ui);
+      font-size: 12px;
+      font-weight: 720;
+      fill: #0a7b6f;
+    }
+
+    .journey-dot {
+      fill: var(--green);
+      filter: drop-shadow(0 0 8px rgba(27,123,52,0.55));
+    }
+
+    .journey-dot-secondary {
+      fill: var(--gold);
+      filter: drop-shadow(0 0 8px rgba(212,119,12,0.48));
+      opacity: 0.92;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+
+    .summary-card,
+    .panel,
+    .phase,
+    .evidence-card {
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: #fff;
+      box-shadow: 0 10px 26px rgba(31,37,32,0.07);
+    }
+
+    .summary-card {
+      padding: 18px;
+      min-height: 148px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .summary-card:before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto;
+      height: 5px;
+      background: linear-gradient(90deg, var(--green), var(--teal));
+    }
+
+    .summary-card:nth-child(2):before { background: linear-gradient(90deg, var(--teal), var(--blue)); }
+    .summary-card:nth-child(3):before { background: linear-gradient(90deg, var(--gold), #f0a527); }
+    .summary-card:nth-child(4):before { background: linear-gradient(90deg, var(--violet), #8573d6); }
+
+    .summary-card h3 {
+      margin: 8px 0 8px;
+      font-size: 18px;
+      line-height: 1.15;
+      font-weight: 700;
+    }
+
+    .summary-card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13.5px;
+      font-weight: 540;
+      line-height: 1.5;
+    }
+
+    .setup-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .setup-card {
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: #fff;
+      padding: 18px;
+      box-shadow: 0 10px 26px rgba(31,37,32,0.07);
+      min-height: 210px;
+    }
+
+    .setup-card h3 {
+      margin: 0 0 10px;
+      font-size: 19px;
+      line-height: 1.16;
+      font-weight: 700;
+    }
+
+    .setup-card p,
+    .setup-card li {
+      color: var(--muted);
+      font-size: 13.5px;
+      font-weight: 540;
+      line-height: 1.5;
+    }
+
+    .setup-card p { margin: 0 0 12px; }
+    .setup-card ul { margin: 0; padding-left: 18px; }
+    .setup-card li + li { margin-top: 7px; }
+    .setup-card a { color: var(--blue); font-weight: 700; }
+    .micro-note {
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--soft-blue);
+      border: 1px solid rgba(5,114,206,0.20);
+    }
+
+    .path-box,
+    .prompt-box {
+      margin-top: 12px;
+      padding: 12px 13px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: #f8faf7;
+      color: var(--ink);
+      font-family: var(--font-readable);
+      font-size: 13.5px;
+      line-height: 1.45;
+      overflow-wrap: anywhere;
+    }
+
+    .path-box {
+      font-family: "Cascadia Mono", Consolas, "Courier New", monospace;
+      font-size: 12.6px;
+      line-height: 1.45;
+    }
+
+    .skill-map {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-top: 20px;
+    }
+
+    .skill-step {
+      padding: 15px;
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      background: #fff;
+      box-shadow: 0 8px 22px rgba(31,37,32,0.05);
+    }
+
+    .skill-step strong {
+      display: block;
+      margin-bottom: 6px;
+      color: var(--green-dark);
+      font-size: 13px;
+      line-height: 1.3;
+    }
+
+    .skill-step span {
+      display: block;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 540;
+      line-height: 1.45;
+    }
+
+    .phase-list {
+      display: grid;
+      gap: 16px;
+    }
+
+    .phase {
+      display: grid;
+      grid-template-columns: 118px 1fr;
+      overflow: hidden;
+    }
+
+    .phase.is-complete {
+      border-color: color-mix(in srgb, var(--green) 40%, var(--line));
+      box-shadow: 0 12px 28px rgba(27,123,52,0.12);
+    }
+
+    .phase-marker {
+      padding: 18px 16px;
+      color: #fff;
+      background: linear-gradient(135deg, var(--green-dark), var(--green));
+    }
+
+    .phase-marker span {
+      display: block;
+      font-size: 12px;
+      font-weight: 850;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.78);
+    }
+
+    .phase-marker strong {
+      display: block;
+      margin-top: 8px;
+      font-size: 36px;
+      line-height: 1;
+      font-family: var(--font-display);
+      font-weight: 700;
+    }
+
+    .phase-body {
+      padding: 20px 22px;
+    }
+
+    .phase-heading-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 8px;
+    }
+
+    .phase-heading-row h3 {
+      margin-bottom: 0;
+    }
+
+    .phase-check {
+      min-width: 102px;
+      min-height: 34px;
+      padding: 0 11px;
+      color: var(--muted);
+      background: #fff;
+      white-space: nowrap;
+    }
+
+    .phase.is-complete .phase-check {
+      color: var(--green-dark);
+      border-color: color-mix(in srgb, var(--green) 45%, var(--line));
+      background: var(--soft-green);
+    }
+
+    .phase-body h3 {
+      margin: 0 0 8px;
+      font-size: 23px;
+      line-height: 1.12;
+      font-weight: 700;
+    }
+
+    .phase-body > p {
+      margin: 0 0 14px;
+      color: var(--muted);
+      font-size: 14.5px;
+      font-weight: 540;
+      line-height: 1.45;
+    }
+
+    .phase-details {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .detail-box {
+      padding: 13px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: #f8faf7;
+    }
+
+    .detail-box strong {
+      display: block;
+      margin-bottom: 6px;
+      color: var(--green-dark);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .detail-box ul {
+      margin: 0;
+      padding-left: 17px;
+      color: var(--muted);
+      font-size: 13.2px;
+      font-weight: 540;
+      line-height: 1.45;
+    }
+
+    .detail-box li + li { margin-top: 5px; }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin-top: 26px;
+    }
+
+    .panel {
+      padding: 20px;
+    }
+
+    .panel h2 {
+      margin: 0 0 12px;
+      font-family: var(--font-display);
+      font-size: 28px;
+      line-height: 1;
+      font-weight: 680;
+    }
+
+    .panel p,
+    .panel li {
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 540;
+      line-height: 1.5;
+    }
+
+    .panel p { margin: 0 0 12px; }
+    .panel ul { margin: 0; padding-left: 18px; }
+    .panel li + li { margin-top: 8px; }
+
+    .example {
+      margin-top: 12px;
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: #f8faf7;
+      color: var(--ink);
+      font-size: 13.5px;
+      font-weight: 620;
+      line-height: 1.5;
+    }
+
+    .matrix-wrap {
+      margin-top: 26px;
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: #fff;
+      box-shadow: 0 10px 26px rgba(31,37,32,0.06);
+    }
+
+    table {
+      width: 100%;
+      min-width: 980px;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+
+    th,
+    td {
+      padding: 13px 14px;
+      text-align: left;
+      vertical-align: top;
+      border-bottom: 1px solid var(--line);
+      line-height: 1.45;
+    }
+
+    th {
+      background: #f7f8f5;
+      color: var(--green-dark);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    tbody tr:nth-child(even) td { background: #fbfcfa; }
+    tr:last-child td { border-bottom: 0; }
+    td { color: var(--muted); font-weight: 540; }
+    td strong { color: var(--ink); }
+
+    .evidence-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-top: 26px;
+    }
+
+    .evidence-card {
+      padding: 18px;
+      min-height: 190px;
+    }
+
+    .mini-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      font-size: 17px;
+      margin-bottom: 12px;
+    }
+
+    .evidence-card h3 {
+      margin: 0 0 9px;
+      font-size: 18px;
+      line-height: 1.12;
+      font-weight: 700;
+    }
+
+    .evidence-card ul {
+      margin: 0;
+      padding-left: 18px;
+      color: var(--muted);
+      font-size: 13.5px;
+      font-weight: 540;
+      line-height: 1.45;
+    }
+
+    .evidence-card li + li { margin-top: 6px; }
+
+    .callout {
+      margin-top: 26px;
+      padding: 18px 20px;
+      border-radius: 18px;
+      border: 1px solid rgba(27,123,52,0.22);
+      background: linear-gradient(135deg, var(--soft-green), var(--soft-teal));
+      color: #315a39;
+      font-size: 14px;
+      font-weight: 560;
+      line-height: 1.5;
+    }
+
+    .footer {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 18px;
+      padding: 22px 44px 34px;
+      background: #f7f8f5;
+      border-top: 1px solid var(--line);
+    }
+
+    .footer .panel { box-shadow: none; }
+
+    .search-empty {
+      display: none;
+      padding: 18px 44px;
+      border-bottom: 1px solid var(--line);
+      color: var(--muted);
+      background: var(--soft-blue);
+      font-weight: 700;
+    }
+
+    .search-empty.is-visible {
+      display: block;
+    }
+
+    .is-hidden {
+      display: none !important;
+    }
+
+    .back-to-top {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      z-index: 18;
+      width: 44px;
+      height: 44px;
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      background: var(--green-dark);
+      color: #fff;
+      border-color: rgba(255,255,255,0.24);
+      box-shadow: 0 14px 34px rgba(31,37,32,0.22);
+    }
+
+    .back-to-top.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    body.dark-mode {
+      background:
+        radial-gradient(circle at 18% 10%, rgba(88,180,110,0.14), transparent 30%),
+        radial-gradient(circle at 82% 6%, rgba(79,192,179,0.12), transparent 28%),
+        linear-gradient(135deg, #0c1210, var(--bg));
+    }
+
+    body.dark-mode .runbook-topbar {
+      background: rgba(19,27,24,0.88);
+      border-color: rgba(255,255,255,0.08);
+    }
+
+    body.dark-mode .page {
+      background: #131b18;
+      border-color: rgba(255,255,255,0.08);
+    }
+
+    body.dark-mode .content {
+      background: linear-gradient(180deg, #151d1a, #121a17);
+    }
+
+    body.dark-mode .index-band,
+    body.dark-mode .footer,
+    body.dark-mode .command-item {
+      background: #141d1a;
+      border-color: var(--line);
+    }
+
+    body.dark-mode .hero-panel,
+    body.dark-mode .nav-tile,
+    body.dark-mode .lifecycle-card,
+    body.dark-mode .summary-card,
+    body.dark-mode .panel,
+    body.dark-mode .phase,
+    body.dark-mode .evidence-card,
+    body.dark-mode .setup-card,
+    body.dark-mode .skill-step,
+    body.dark-mode .matrix-wrap,
+    body.dark-mode .tool-button,
+    body.dark-mode .link-button,
+    body.dark-mode .phase-check,
+    body.dark-mode .runbook-search {
+      background: #1b2521;
+      border-color: #34413b;
+      color: var(--ink);
+    }
+
+    body.dark-mode .outcome-item,
+    body.dark-mode .hero-metric,
+    body.dark-mode .detail-box,
+    body.dark-mode .path-box,
+    body.dark-mode .prompt-box,
+    body.dark-mode .example,
+    body.dark-mode .micro-note {
+      background: #111a17;
+      border-color: #314038;
+      color: var(--ink);
+    }
+
+    body.dark-mode .callout {
+      background: linear-gradient(135deg, #15281c, #132927);
+      border-color: rgba(88,180,110,0.34);
+      color: #d8ead9;
+    }
+
+    body.dark-mode .runbook-search input {
+      color: var(--ink);
+    }
+
+    body.dark-mode .runbook-search input::placeholder,
+    body.dark-mode .brand-sub,
+    body.dark-mode .completion-meter,
+    body.dark-mode .section-title p,
+    body.dark-mode .summary-card p,
+    body.dark-mode .setup-card p,
+    body.dark-mode .setup-card li,
+    body.dark-mode .skill-step span,
+    body.dark-mode .phase-body > p,
+    body.dark-mode .detail-box ul,
+    body.dark-mode .panel p,
+    body.dark-mode .panel li,
+    body.dark-mode .evidence-card ul,
+    body.dark-mode .command-item p,
+    body.dark-mode .index-intro p,
+    body.dark-mode .nav-tile > span:not(.tile-icon) span,
+    body.dark-mode .outcome-item span:last-child,
+    body.dark-mode .hero-metric span {
+      color: var(--muted);
+    }
+
+    body.dark-mode .nav-tile > span:not(.tile-icon),
+    body.dark-mode .nav-tile > span:not(.tile-icon) strong,
+    body.dark-mode .summary-card h3,
+    body.dark-mode .setup-card h3,
+    body.dark-mode .phase-body h3,
+    body.dark-mode .panel h2,
+    body.dark-mode .evidence-card h3,
+    body.dark-mode .outcome-item strong,
+    body.dark-mode td strong {
+      color: var(--ink);
+    }
+
+    body.dark-mode .index-intro span,
+    body.dark-mode .index-intro h2,
+    body.dark-mode .hero-panel h2,
+    body.dark-mode .skill-step strong,
+    body.dark-mode .detail-box strong,
+    body.dark-mode .hero-metric strong {
+      color: var(--green-dark);
+    }
+
+    body.dark-mode .hero-button.primary {
+      color: #fff;
+      background: #b85c4c;
+      border-color: #b85c4c;
+    }
+
+    body.dark-mode .hero-button.secondary {
+      color: #fff;
+      background: #2f78b7;
+      border-color: #2f78b7;
+    }
+
+    body.dark-mode .hero-button.tertiary {
+      color: #fff;
+      background: #2f6f58;
+      border-color: #2f6f58;
+    }
+
+    body.dark-mode th {
+      background: #17221e;
+      color: var(--green-dark);
+    }
+
+    body.dark-mode td {
+      color: var(--muted);
+      border-color: var(--line);
+    }
+
+    body.dark-mode tbody tr:nth-child(even) td {
+      background: #141d1a;
+    }
+
+    body.dark-mode .node-title {
+      fill: #1f2520;
+    }
+
+    body.dark-mode .node-text,
+    body.dark-mode .lane-label {
+      fill: #607061;
+    }
+
+    @media (max-width: 1180px) {
+      .runbook-topbar {
+        grid-template-columns: 1fr;
+      }
+
+      .topbar-actions {
+        justify-content: flex-start;
+      }
+
+      .command-strip {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .index-band,
+      .hero,
+      .two-col,
+      .footer {
+        grid-template-columns: 1fr;
+      }
+
+      .quick-nav,
+      .summary-grid,
+      .setup-grid,
+      .skill-map,
+      .evidence-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .phase-details {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .runbook-topbar {
+        padding: 10px 14px;
+      }
+
+      .topbar-brand span:last-child {
+        white-space: normal;
+      }
+
+      .topbar-actions {
+        flex-wrap: wrap;
+      }
+
+      .completion-meter {
+        text-align: left;
+      }
+
+      .command-strip {
+        grid-template-columns: 1fr;
+      }
+
+      .page {
+        width: 100%;
+        margin: 0;
+        border-radius: 0;
+      }
+
+      .hero,
+      .index-band,
+      .content,
+      .footer {
+        padding-left: 20px;
+        padding-right: 20px;
+      }
+
+      h1 {
+        font-size: 36px;
+        line-height: 1.08;
+      }
+
+      .hero-copy {
+        font-size: 18px;
+        line-height: 1.55;
+      }
+      .hero-actions {
+        align-items: stretch;
+      }
+
+      .hero-button {
+        width: 100%;
+      }
+
+      .hero-metrics {
+        grid-template-columns: 1fr;
+      }
+
+      .quick-nav,
+      .summary-grid,
+      .setup-grid,
+      .skill-map,
+      .evidence-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .phase {
+        grid-template-columns: 1fr;
+      }
+
+      .phase-marker {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .phase-marker strong { margin-top: 0; }
+
+      .phase-heading-row {
+        display: block;
+      }
+
+      .phase-check {
+        margin-top: 10px;
+      }
+
+      .section-title {
+        align-items: flex-start;
+      }
+
+      .section-title .link-button {
+        width: 38px;
+        padding: 0;
+        font-size: 0;
+      }
+
+      .back-to-top {
+        right: 14px;
+        bottom: 14px;
+      }
+    }
+
+    @keyframes gridDrift {
+      from { background-position: 0 0, 0 0; }
+      to { background-position: 84px 42px, 84px 42px; }
+    }
+
+    @keyframes iconFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+
+    @keyframes stagePulse {
+      0%, 78%, 100% {
+        stroke-width: 1.2;
+        filter: drop-shadow(0 8px 14px rgba(31,37,32,0.08));
+      }
+      8%, 18% {
+        stroke-width: 2.6;
+        filter: drop-shadow(0 10px 20px rgba(27,123,52,0.20));
+      }
+    }
+
+    @keyframes arrowBreathe {
+      0%, 100% { opacity: 0.62; }
+      50% { opacity: 1; }
+    }
+
+    @keyframes dashFlow {
+      from { stroke-dashoffset: 0; }
+      to { stroke-dashoffset: -28; }
+    }
+
+    @keyframes pillGlow {
+      0%, 100% { stroke: #dfe1d9; }
+      50% { stroke: rgba(27,123,52,0.34); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *:before,
+      *:after {
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+        transition: none !important;
+      }
+
+      .journey-dot,
+      .journey-dot-secondary {
+        display: none;
+      }
+    }
+
+    @page {
+      size: A3 landscape;
+      margin: 8mm;
+    }
+
+    @media print {
+      body { background: #fff; }
+      .page { width: 100%; margin: 0; border: 0; box-shadow: none; }
+      .runbook-topbar,
+      .reading-progress,
+      .index-band,
+      .back-to-top,
+      .link-button,
+      .phase-check { display: none !important; }
+      *,
+      *:before,
+      *:after {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <svg class="icon-sprite" aria-hidden="true" focusable="false">
+    <symbol id="icon-agent" viewBox="0 0 24 24"><rect x="5" y="8" width="14" height="10" rx="3"></rect><path d="M12 8V4"></path><path d="M9 4h6"></path><path d="M9 13h.01"></path><path d="M15 13h.01"></path><path d="M10 17h4"></path></symbol>
+    <symbol id="icon-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"></circle><path d="M16 16l4 4"></path><path d="M9 11l1.5 1.5L14 9"></path></symbol>
+    <symbol id="icon-feedback" viewBox="0 0 24 24"><path d="M5 5h14v10H8l-3 3V5z"></path><path d="M9 9h6"></path><path d="M9 12h4"></path></symbol>
+    <symbol id="icon-wrench" viewBox="0 0 24 24"><path d="M14.5 6.5l3-3a5 5 0 0 1-6 6L5 16l3 3 6.5-6.5a5 5 0 0 1 6-6l-3 3"></path></symbol>
+    <symbol id="icon-checklist" viewBox="0 0 24 24"><path d="M9 4h6l1 2h3v15H5V6h3l1-2z"></path><path d="M9 12l2 2 4-4"></path><path d="M9 17h6"></path></symbol>
+    <symbol id="icon-report" viewBox="0 0 24 24"><path d="M7 3h7l4 4v14H7V3z"></path><path d="M14 3v5h5"></path><path d="M10 17v-4"></path><path d="M13 17v-6"></path><path d="M16 17v-2"></path></symbol>
+    <symbol id="icon-monitor" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="11" rx="2"></rect><path d="M8 20h8"></path><path d="M12 16v4"></path></symbol>
+    <symbol id="icon-table" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"></rect><path d="M4 10h16"></path><path d="M9 5v14"></path><path d="M15 5v14"></path></symbol>
+    <symbol id="icon-play" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M10 8l6 4-6 4V8z"></path></symbol>
+    <symbol id="icon-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M15.5 8.5l-2 5-5 2 2-5 5-2z"></path><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="M2 12h2"></path><path d="M20 12h2"></path></symbol>
+    <symbol id="icon-route" viewBox="0 0 24 24"><circle cx="5" cy="6" r="2"></circle><circle cx="19" cy="18" r="2"></circle><path d="M7 6h4a3 3 0 0 1 0 6H9a3 3 0 0 0 0 6h8"></path></symbol>
+    <symbol id="icon-shield-check" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 5-3 8.5-7 10-4-1.5-7-5-7-10V6l7-3z"></path><path d="M9 12l2 2 4-4"></path></symbol>
+    <symbol id="icon-download" viewBox="0 0 24 24"><path d="M12 3v12"></path><path d="M7 10l5 5 5-5"></path><path d="M5 19h14"></path></symbol>
+    <symbol id="icon-database" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="7" ry="3"></ellipse><path d="M5 5v6c0 1.7 3.1 3 7 3s7-1.3 7-3V5"></path><path d="M5 11v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"></path></symbol>
+    <symbol id="icon-print" viewBox="0 0 24 24"><path d="M7 9V3h10v6"></path><path d="M7 17H5a3 3 0 0 1-3-3v-2a3 3 0 0 1 3-3h14a3 3 0 0 1 3 3v2a3 3 0 0 1-3 3h-2"></path><path d="M7 14h10v7H7z"></path></symbol>
+    <symbol id="icon-moon" viewBox="0 0 24 24"><path d="M20 14.6A8.5 8.5 0 0 1 9.4 4 8.5 8.5 0 1 0 20 14.6z"></path></symbol>
+    <symbol id="icon-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="M4.93 4.93l1.41 1.41"></path><path d="M17.66 17.66l1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="M4.93 19.07l1.41-1.41"></path><path d="M17.66 6.34l1.41-1.41"></path></symbol>
+    <symbol id="icon-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.07 0l2.12-2.12a5 5 0 0 0-7.07-7.07L11 4.93"></path><path d="M14 11a5 5 0 0 0-7.07 0L4.81 13.12a5 5 0 0 0 7.07 7.07L13 19.07"></path></symbol>
+    <symbol id="icon-arrow-up" viewBox="0 0 24 24"><path d="M12 19V5"></path><path d="M5 12l7-7 7 7"></path></symbol>
+    <symbol id="icon-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M8.5 12l2.3 2.3 4.7-5"></path></symbol>
+  </svg>
+
+  <div class="runbook-topbar" role="banner">
+    <a class="topbar-brand" href="#top" aria-label="Back to top">
+      <span class="mini-icon green"><svg class="glyph"><use href="#icon-shield-check"></use></svg></span>
+      <span>OAC AI Lifecycle Runbook</span>
+    </a>
+    <label class="runbook-search" for="runbookSearch">
+      <svg class="glyph" aria-hidden="true"><use href="#icon-search"></use></svg>
+      <input id="runbookSearch" type="search" autocomplete="off" placeholder="Search steps, evidence, prompts, or release criteria">
+    </label>
+    <div class="topbar-actions">
+      <span class="completion-meter" id="completionText">0/8 done</span>
+      <button class="tool-button" id="themeToggle" type="button" aria-label="Toggle dark mode" aria-pressed="false" title="Toggle dark mode"><svg class="glyph" aria-hidden="true"><use href="#icon-moon"></use></svg></button>
+      <button class="tool-button" id="printButton" type="button" aria-label="Print runbook" title="Print runbook"><svg class="glyph" aria-hidden="true"><use href="#icon-print"></use></svg></button>
+    </div>
+  </div>
+
+  <main class="page" id="top" aria-label="OAC AI Assistant and Agent readiness testing guide">
+    <header class="hero">
+      <section>
+        <div class="brand">
+          <div class="icon-box"><svg class="glyph"><use href="#icon-shield-check"></use></svg></div>
+          <div>
+            <div class="brand-label">Oracle Analytics Cloud AI</div>
+            <div class="brand-sub">Readiness testing guide | Author: Ravi Bhuma</div>
+          </div>
+        </div>
+        <h1>Building Trusted, <span class="title-accent">High-Quality</span> <span class="oracle-red">OAC</span> <span class="assistant-soft">AI Assistant</span> and <span class="agents-soft">Agents</span></h1>
+        <p class="hero-copy">Use this guide to learn a repeatable lifecycle for building trusted OAC AI Assistant and Agent experiences. It walks through creating a dataset in OAC, using that dataset with the Agent Builder Skill to create the first Agent, testing real business questions, validating answers with generated LSQL, applying focused improvements, re-testing, and preparing the Agent for release.</p>
+        <div class="hero-actions">
+          <a class="hero-button primary" href="#start-here"><svg class="glyph" aria-hidden="true"><use href="#icon-agent"></use></svg>Create an Agent</a>
+          <a class="hero-button secondary" href="#steps"><svg class="glyph" aria-hidden="true"><use href="#icon-checklist"></use></svg>Test/Tune the Agent</a>
+          <a class="hero-button tertiary" href="#release"><svg class="glyph" aria-hidden="true"><use href="#icon-shield-check"></use></svg>Release for Production</a>
+        </div>
+      </section>
+
+      <aside class="hero-panel">
+        <h2>What This Guide Helps You Do</h2>
+        <div class="outcome-list" aria-label="Guide outcomes">
+          <div class="outcome-item">
+            <span class="outcome-marker">01</span>
+            <span><strong>Create an Agent quickly</strong><span>Use the Agent Builder Skill to create an Agent from a selected dataset, typically within a few minutes.</span></span>
+          </div>
+          <div class="outcome-item">
+            <span class="outcome-marker">02</span>
+            <span><strong>Validate with experts and users</strong><span>Confirm metrics, formulas, fiscal rules, filters, synonyms, and real business question coverage.</span></span>
+          </div>
+          <div class="outcome-item">
+            <span class="outcome-marker">03</span>
+            <span><strong>Tune with evidence</strong><span>Use feedback pipeline entries, generated LSQL, and approved corrections to improve answer quality.</span></span>
+          </div>
+          <div class="outcome-item">
+            <span class="outcome-marker">04</span>
+            <span><strong>Release with confidence</strong><span>Re-test fixes, document known limits, and prepare the Agent for broader business use.</span></span>
+          </div>
+        </div>
+        <div class="hero-metrics" aria-label="Runbook summary">
+          <div class="hero-metric"><strong>8</strong><span>lifecycle steps</span></div>
+          <div class="hero-metric"><strong>20-30</strong><span>prompt tests</span></div>
+          <div class="hero-metric"><strong>3</strong><span>evidence groups</span></div>
+        </div>
+      </aside>
+    </header>
+
+    <section class="index-band" aria-labelledby="indexTitle">
+      <div class="index-intro">
+        <span>Index</span>
+        <h2 id="indexTitle">Guide Sections</h2>
+        <p>Jump to the part of the lifecycle you need, from the sample dataset setup to release readiness.</p>
+      </div>
+      <nav class="quick-nav" aria-label="Testing guide sections">
+        <a class="nav-tile" href="#essence"><span class="tile-icon violet"><svg class="glyph"><use href="#icon-compass"></use></svg></span><span><strong>Essence</strong><span>why this guide matters</span></span></a>
+        <a class="nav-tile" href="#create-dataset"><span class="tile-icon blue"><svg class="glyph"><use href="#icon-database"></use></svg></span><span><strong>Create Dataset</strong><span>download and upload</span></span></a>
+        <a class="nav-tile" href="#start-here"><span class="tile-icon gold"><svg class="glyph"><use href="#icon-play"></use></svg></span><span><strong>Start Here</strong><span>run the skill</span></span></a>
+        <a class="nav-tile" href="#overview"><span class="tile-icon green"><svg class="glyph"><use href="#icon-compass"></use></svg></span><span><strong>Overview</strong><span>scope and roles</span></span></a>
+        <a class="nav-tile" href="#flow"><span class="tile-icon teal"><svg class="glyph"><use href="#icon-route"></use></svg></span><span><strong>Flow Diagram</strong><span>dataset to release</span></span></a>
+        <a class="nav-tile" href="#steps"><span class="tile-icon gold"><svg class="glyph"><use href="#icon-checklist"></use></svg></span><span><strong>Test Steps</strong><span>end-to-end flow</span></span></a>
+        <a class="nav-tile" href="#matrix"><span class="tile-icon blue"><svg class="glyph"><use href="#icon-table"></use></svg></span><span><strong>Prompt Matrix</strong><span>what to test</span></span></a>
+        <a class="nav-tile" href="#evidence"><span class="tile-icon violet"><svg class="glyph"><use href="#icon-report"></use></svg></span><span><strong>Evidence</strong><span>what to capture</span></span></a>
+        <a class="nav-tile" href="#release"><span class="tile-icon teal"><svg class="glyph"><use href="#icon-shield-check"></use></svg></span><span><strong>Release</strong><span>review criteria</span></span></a>
+      </nav>
+    </section>
+
+    <section class="command-strip" aria-label="Runbook highlights">
+      <article class="command-item">
+        <span>Dataset</span>
+        <strong>Create a dataset in OAC</strong>
+        <p>Use the sample file to practice the dataset-to-Agent flow before applying it to your actual datasets.</p>
+      </article>
+      <article class="command-item">
+        <span>Build</span>
+        <strong>Create the first Agent quickly</strong>
+        <p>Use the skill package, OAC access, and the Acme_Sales dataset to produce a testable Agent.</p>
+      </article>
+      <article class="command-item">
+        <span>Test</span>
+        <strong>Run real business questions</strong>
+        <p>Combine the prompts generated by the skill with the questions testers actually use.</p>
+      </article>
+      <article class="command-item">
+        <span>Trace</span>
+        <strong>Review answer evidence</strong>
+        <p>Capture feedback, generated LSQL, selected fields, filters, formulas, and sorting.</p>
+      </article>
+      <article class="command-item">
+        <span>Improve</span>
+        <strong>Apply narrow fixes</strong>
+        <p>Approve synonyms, instructions, fiscal rules, or knowledge updates, then re-test.</p>
+      </article>
+    </section>
+    <div class="search-empty" id="searchEmpty" role="status">No runbook sections match that search.</div>
+
+    <section class="content" id="essence">
+      <div class="section-title">
+        <span class="step-icon violet"><svg class="glyph"><use href="#icon-compass"></use></svg></span>
+        <div>
+          <h2>Essence of This Guide</h2>
+          <p>This guide explains the repeatable process for moving from a dataset to a tested, tuned, and release-ready OAC AI Agent.</p>
+        </div>
+      </div>
+
+      <div class="summary-grid">
+        <article class="summary-card">
+          <h3>Learn the Dataset-to-Agent Flow</h3>
+          <p>Use <strong>Acme_Sales.xlsx</strong> to understand how a file-based dataset becomes an Agent, then apply the same pattern to your actual OAC datasets.</p>
+        </article>
+        <article class="summary-card">
+          <h3>Create the First Agent Quickly</h3>
+          <p>The Agent Builder Skill can create the first Agent from a selected dataset, typically within a few minutes, and generate starter prompts in <strong>effective-build-spec.json</strong>.</p>
+        </article>
+        <article class="summary-card">
+          <h3>Validate Business Meaning</h3>
+          <p>A domain expert validates metrics, formulas, fiscal rules, filters, synonyms, and business meaning. Representative business users can test real questions.</p>
+        </article>
+        <article class="summary-card">
+          <h3>Tune Toward Trust</h3>
+          <p>Use generated LSQL, feedback pipeline entries, approved corrections, and re-tests to move from a working Agent to a trusted, high-quality Agent.</p>
+        </article>
+      </div>
+
+      <div class="callout">
+        By the end, you will understand how to create the first Agent quickly, validate whether it answers business questions correctly, improve it through evidence-backed fixes, and repeat the same lifecycle for real OAC datasets.
+      </div>
+    </section>
+
+    <section class="content" id="create-dataset">
+      <div class="section-title">
+        <span class="step-icon blue"><svg class="glyph"><use href="#icon-database"></use></svg></span>
+        <div>
+          <h2>Create Dataset First</h2>
+          <p>This hands-on setup uses the sample <strong>Acme_Sales.xlsx</strong> file to show how to test with a file-based dataset. It helps you understand the process before applying the same steps to your actual OAC datasets.</p>
+        </div>
+      </div>
+
+      <div class="setup-grid">
+        <article class="setup-card">
+          <h3>1. Download The Sample File</h3>
+          <p>Download the sample sales file from this page. Keep the file name as <strong>Acme_Sales.xlsx</strong> so the later Agent Builder Skill request matches the dataset name clearly.</p>
+          <a class="download-link" href="Acme_Sales.xlsx" download="Acme_Sales.xlsx"><svg class="glyph" aria-hidden="true"><use href="#icon-download"></use></svg>Download Acme_Sales.xlsx</a>
+          <div class="path-box">File name:<br>Acme_Sales.xlsx</div>
+        </article>
+
+        <article class="setup-card">
+          <h3>2. Upload Into OAC</h3>
+          <p>In the target Oracle Analytics Cloud instance, upload the downloaded file and create a dataset from it.</p>
+          <ul>
+            <li>Open OAC and go to the dataset creation flow.</li>
+            <li>Upload <strong>Acme_Sales.xlsx</strong> as the source file.</li>
+            <li>Review the detected columns and data types before saving.</li>
+            <li>Save the dataset with the name <strong>Acme_Sales</strong>.</li>
+          </ul>
+        </article>
+
+        <article class="setup-card">
+          <h3>3. Use This Dataset For The Agent</h3>
+          <p>After the sample dataset is available in OAC, follow the Start Here steps below. The Agent Builder Skill should search for <strong>Acme_Sales</strong>, inspect that dataset, and create the Agent from it. For your real work, use the same pattern with your own dataset name and business rules.</p>
+          <div class="prompt-box">Use the OAC AI Agent Builder Skill. Search for dataset "Acme_Sales". If multiple datasets match, show me the list and ask me to choose. After I choose, create a test OAC Agent named "Acme Sales Advisor Agent".</div>
+        </article>
+      </div>
+
+      <div class="callout">
+        Hands-on sample prerequisite: use <strong>Acme_Sales.xlsx</strong> to learn the file-based dataset flow. Upload it to OAC and save it as the <strong>Acme_Sales</strong> dataset before starting Agent creation. For actual projects, repeat the same process with your real dataset.
+      </div>
+    </section>
+
+    <section class="content" id="start-here">
+      <div class="section-title">
+        <span class="step-icon gold"><svg class="glyph"><use href="#icon-play"></use></svg></span>
+        <div>
+          <h2>Start Here: Run the Agent Builder Skill</h2>
+          <p>The Agent Builder Skill runs from an AI coding assistant such as Codex, Claude Desktop, Cursor, or another assistant that supports local skills and can access the OAC skill files.</p>
+        </div>
+      </div>
+
+      <div class="setup-grid">
+        <article class="setup-card">
+          <h3>1. Make the Skill Available</h3>
+          <p>The skill is a local package of instructions, scripts, templates, and references. It does not run inside OAC; the AI assistant runs it from your machine and then calls OAC APIs or MCP tools after authentication.</p>
+          <ul>
+            <li>In Codex, the skill is already installed locally.</li>
+            <li>For another assistant, import or install the skill package using that assistant's skill or extension mechanism.</li>
+            <li>Keep the skill folder and config files in a secure workspace because they can reference OAC connection settings.</li>
+          </ul>
+          <a class="download-link" href="oac-agent-builder-skill.zip" download="oac-agent-builder-skill.zip"><svg class="glyph" aria-hidden="true"><use href="#icon-download"></use></svg>Download Agent Builder Skill ZIP</a>
+          <div class="path-box">Installed Codex skill:<br>C:\Users\&lt;username&gt;\.codex\skills\oac-ai-agent-skill<br><br>Skill package:<br>C:\Users\&lt;username&gt;\Downloads\OAC-Agent-Builder\oac-agent-builder-skill.zip</div>
+        </article>
+
+        <article class="setup-card">
+          <h3>2. Configure OAC Access</h3>
+          <p>Before live inspection, Agent creation, or Agent update, the Agent Builder Skill needs an OAC URL and one authentication method in the skill package configuration. Customers can choose token-file authentication or browser-based authentication. The Oracle Analytics Cloud MCP Server setup guide explains both prerequisites: Step 1 covers access token setup, and Step 2 covers OAC MCP Connect setup.</p>
+          <ul>
+            <li><strong>config/oac-config.json</strong> is the config file inside the Agent Builder Skill folder, not a global Codex config file.</li>
+            <li>In Codex, that file is under <strong>C:\Users\&lt;username&gt;\.codex\skills\oac-ai-agent-skill\config\oac-config.json</strong>.</li>
+            <li>In Claude Desktop, Cursor, or another assistant, use the same file inside wherever you installed or unpacked the skill package.</li>
+            <li>For quick testing, generate the OAC access token from <strong>Step 1</strong> of the Oracle Analytics Cloud MCP Server setup guide and save or upload it as <strong>config\tokens.json</strong>.</li>
+            <li>For browser-based authentication, set up <strong>OAC MCP Connect</strong> using <strong>Step 2</strong> of the same setup guide. The coding assistant can then open Chrome for the OAC login and sync the browser session into <strong>tokens.json</strong>.</li>
+            <li>Use <strong>auth_mode: auto</strong> when you want the skill to use an existing token file first and fall back to browser-based MCP authentication when needed.</li>
+            <li>Do not paste secrets into the review guide or screenshots.</li>
+          </ul>
+          <p class="micro-note">Setup guide: <a href="https://blogs.oracle.com/analytics/oracle-analytics-cloud-mcp-server-bridging-enterprise-analytics-and-ai" title="https://blogs.oracle.com/analytics/oracle-analytics-cloud-mcp-server-bridging-enterprise-analytics-and-ai">Oracle Analytics Cloud MCP Server: Bridging Enterprise Analytics and AI</a></p>
+          <div class="path-box">Skill config file:<br>&lt;agent-builder-skill-folder&gt;\config\oac-config.json<br><br>Required fields:<br>base_url<br>tokens_file<br><br>Optional:<br>auth_mode: auto | mcp_browser_cache | token_file</div>
+          <div class="prompt-box">Method A - token file testing<br>1. Generate the OAC access token from Step 1 of the OAC MCP Server setup guide.<br>2. Save the file as &lt;agent-builder-skill-folder&gt;\config\tokens.json.<br>3. Use auth_mode: token_file for strict token-file mode, or auth_mode: auto if browser fallback is also acceptable or needed.</div>
+          <div class="prompt-box">Method B - browser-based auth<br>1. Set up OAC MCP Connect from Step 2 of the OAC MCP Server setup guide.<br>2. Use auth_mode: auto or auth_mode: mcp_browser_cache.<br>3. Let Codex, Claude Desktop, Cursor, or another coding assistant open Chrome and wait while the user logs in to OAC.</div>
+        </article>
+
+        <article class="setup-card">
+          <h3>3. Start With a Clear Request</h3>
+          <p>Default path: ask the coding assistant to use the Agent Builder Skill, search for the dataset, show matching datasets when needed, and create the Agent. A dataset readiness brief is optional only when the team explicitly wants a separate planning or review artifact before creation.</p>
+          <div class="prompt-box">Use the OAC AI Agent Builder Skill. Search for dataset "Acme_Sales". If multiple datasets match, show me the list and ask me to choose. After I choose, create a test OAC Agent named "Acme Sales Advisor Agent".</div>
+          <div class="prompt-box">Tester question file guidance<br>For the first run, no tester question file is required. When the Agent Builder Skill runs, it generates <strong>effective-build-spec.json</strong>. That JSON file includes prompts users can review and test in OAC to validate the Agent. Those prompts can be copied or exported into Excel or CSV and shared with testers. If the customer or tester group already has a question file, use that file path in the placeholder: &lt;path-to-shared-test-question-file.xlsx-or-csv&gt;.</div>
+          <div class="prompt-box">Optional known rules before creation: use revenue as a synonym for Sales, customer type as a synonym for Customer Segment, and fiscal year January to December.</div>
+          <div class="prompt-box">After testing: use the reviewed update workflow to tune the existing Acme Sales Advisor Agent using this approved fix from feedback evidence.</div>
+        </article>
+      </div>
+
+      <div class="section-title" style="margin-top: 8px;">
+        <span class="step-icon blue"><svg class="glyph"><use href="#icon-route"></use></svg></span>
+        <div>
+          <h2>Where the Skill Fits in the Lifecycle</h2>
+          <p>Not every step is automated. The skill helps prepare, create, and tune the Agent; people still review business meaning and approve changes.</p>
+        </div>
+      </div>
+
+      <div class="skill-map">
+        <div class="skill-step"><strong>Hands-on Sample: Create Dataset</strong><span>Use <strong>Acme_Sales.xlsx</strong> to test the file-based dataset flow, then apply the same process to your actual OAC datasets.</span></div>
+        <div class="skill-step"><strong>01 Install Skill</strong><span>Download or install the Agent Builder Skill package in Codex, Claude Desktop, Cursor, or another supported coding assistant.</span></div>
+        <div class="skill-step"><strong>02 Configure Access</strong><span>Choose token-file authentication or browser-based OAC MCP Connect authentication and configure the skill's OAC URL.</span></div>
+        <div class="skill-step"><strong>03 Choose Dataset</strong><span>Ask the assistant to search the dataset name, show matches, let you choose, and confirm the Agent to create.</span></div>
+        <div class="skill-step"><strong>04 Create First Agent</strong><span>The skill inspects the selected dataset and prepares the initial Agent configuration, indexing, and test questions.</span></div>
+        <div class="skill-step"><strong>05 Test and Capture</strong><span>Run generated and business questions in OAC, then use the feedback pipeline to capture thumbs-down feedback entries, generated LSQL, selected columns, filters, formulas, and comments.</span></div>
+        <div class="skill-step"><strong>06 Approve Fix</strong><span>Review thumbs-down feedback with the domain expert only where needed, then approve the exact synonym, sample question, instruction, or knowledge update.</span></div>
+        <div class="skill-step"><strong>07 Apply and Re-test</strong><span>Apply the approved targeted update, re-run the original failed prompt, compare before/after LSQL, and run related safety-net questions.</span></div>
+        <div class="skill-step"><strong>08 Release and Monitor</strong><span>Share the evidence package, keep known limits reviewed, and turn new feedback into future test cases and tuning items.</span></div>
+        <div class="skill-step"><strong>Future Enhancement</strong><span>Agent Builder Memory can later store reviewed company rules, common synonyms, fiscal logic, metric definitions, and reusable examples for future Agents.</span></div>
+      </div>
+
+      <div class="callout">
+        Practical rule: create the first Agent quickly, then use domain expert review for known business rules before creation when they are already available, and for targeted fixes after testing or feedback evidence shows what needs correction.
+      </div>
+    </section>
+
+    <section class="content" id="overview">
+      <div class="section-title">
+        <span class="step-icon green"><svg class="glyph"><use href="#icon-compass"></use></svg></span>
+        <div>
+          <h2>Lifecycle Overview</h2>
+          <p>Use this guide to move from skill installation to a working OAC Agent, then test real questions, capture feedback evidence, apply targeted fixes, and decide when it is ready for broader use.</p>
+        </div>
+      </div>
+
+      <div class="summary-grid">
+        <article class="summary-card">
+          <h3>Create the First Agent Faster</h3>
+          <p>Start from the skill package, OAC access, dataset selection, and Agent creation. The skill inspects the data and prepares the first Agent setup plus user validation prompts in <strong>effective-build-spec.json</strong>.</p>
+        </article>
+        <article class="summary-card">
+          <h3>Review Only What Needs Judgment</h3>
+          <p>Use domain expert review for business-specific meanings such as fiscal year, formulas, metric definitions, and corrections discovered during testing.</p>
+        </article>
+        <article class="summary-card">
+          <h3>Improve With Evidence</h3>
+          <p>Use generated LSQL, selected columns, filters, formulas, tester feedback, and feedback pipeline rows to decide what needs to be corrected.</p>
+        </article>
+        <article class="summary-card">
+          <h3>Reuse What Was Learned</h3>
+          <p>Approved fixes such as synonyms, fiscal logic, formulas, and validated test cases should guide future Agents and future test cycles.</p>
+        </article>
+      </div>
+
+      <div class="callout">
+        Dataset Agent validation rule: every Agent created for a selected dataset should be reviewed and tested by the domain expert for business meaning and by representative business users for real-world question coverage before broader release.
+      </div>
+
+      <div class="two-col">
+        <article class="panel">
+          <h2>Roles Needed</h2>
+          <ul>
+            <li><strong>Agent owner:</strong> chooses the dataset, Agent, target users, and release decision.</li>
+            <li><strong>OAC admin or builder:</strong> installs the skill, configures access, creates the Agent, and applies approved updates.</li>
+            <li><strong>Tester group:</strong> representative business users run generated prompts and common business questions, then capture feedback.</li>
+            <li><strong>Domain expert:</strong> validates the Agent's business meaning for the selected dataset, including metrics, synonyms, fiscal rules, filters, and targeted fixes.</li>
+          </ul>
+        </article>
+
+        <article class="panel">
+          <h2>Inputs Needed</h2>
+          <ul>
+            <li>Agent Builder Skill package installed locally.</li>
+            <li>OAC URL and one authentication method: token file or browser-based OAC MCP Connect.</li>
+            <li>Dataset name or subject area to search, plus the Agent to create.</li>
+            <li>Optional known business rules such as synonyms, fiscal calendar, or formulas.</li>
+            <li>Feedback pipeline workbook and generated LSQL evidence for testing and tuning.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section class="content" id="flow">
+      <div class="section-title">
+        <span class="step-icon teal"><svg class="glyph"><use href="#icon-route"></use></svg></span>
+        <div>
+          <h2>Readiness Flow Diagram</h2>
+          <p>The flow shows the path from creating the OAC dataset to configuring access, creating the Agent, testing, capturing feedback, applying targeted fixes, re-testing, and monitoring.</p>
+        </div>
+      </div>
+
+      <div class="lifecycle-card">
+        <svg class="flow-svg" viewBox="0 0 1200 700" role="img" aria-labelledby="flowTitle flowDesc">
+          <title id="flowTitle">OAC AI Assistant and Agent readiness lifecycle</title>
+          <desc id="flowDesc">Lifecycle from skill installation and OAC access through dataset selection, generated Agent creation, testing, feedback evidence, targeted fixes, re-testing, release, and monitoring.</desc>
+          <defs>
+            <marker id="arrowHead" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+              <path d="M0 0 L10 5 L0 10 Z" fill="#829082"></path>
+            </marker>
+            <marker id="arrowHeadGreen" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+              <path d="M0 0 L10 5 L0 10 Z" fill="#1b7b34"></path>
+            </marker>
+            <path id="journeyPath" d="M205 145 H600 H995 V363 H600 H205 V606 H965"></path>
+            <path id="monitorMotionPath" d="M1135 606 C1190 560 1190 260 995 288 L995 312"></path>
+          </defs>
+
+          <rect class="lane" x="24" y="30" width="1152" height="180" rx="20"></rect>
+          <rect class="lane" x="24" y="260" width="1152" height="180" rx="20"></rect>
+          <rect class="lane" x="24" y="500" width="1152" height="170" rx="20"></rect>
+          <text class="lane-label" x="48" y="64">PREPARE AND BUILD</text>
+          <text class="lane-label" x="48" y="294">TEST AND IMPROVE</text>
+          <text class="lane-label" x="48" y="534">RELEASE AND MONITOR</text>
+
+          <circle class="journey-dot" r="6">
+            <animateMotion dur="18s" repeatCount="indefinite" rotate="auto">
+              <mpath href="#journeyPath"></mpath>
+            </animateMotion>
+          </circle>
+          <circle class="journey-dot-secondary" r="5">
+            <animateMotion dur="8s" begin="2s" repeatCount="indefinite" rotate="auto">
+              <mpath href="#monitorMotionPath"></mpath>
+            </animateMotion>
+          </circle>
+
+          <rect class="node flow-stage stage-1" x="65" y="102" width="280" height="86" rx="16" fill="#eff8f0"></rect>
+          <text class="node-title" x="92" y="134">01. Install Skill</text>
+          <text class="node-text" x="92" y="158">download package</text>
+          <text class="node-text" x="92" y="175">open in assistant</text>
+
+          <rect class="node flow-stage stage-2" x="460" y="102" width="280" height="86" rx="16" fill="#ecfbf8"></rect>
+          <text class="node-title" x="487" y="134">02. Configure OAC</text>
+          <text class="node-text" x="487" y="158">token file or</text>
+          <text class="node-text" x="487" y="175">browser auth</text>
+
+          <rect class="node flow-stage stage-3" x="855" y="102" width="280" height="86" rx="16" fill="#fff5df"></rect>
+          <text class="node-title" x="882" y="134">03. Select &amp; Create</text>
+          <text class="node-text" x="882" y="158">dataset + Agent</text>
+          <text class="node-text" x="882" y="175">first Agent setup</text>
+
+          <path class="arrow" marker-end="url(#arrowHead)" d="M345 145 H452"></path>
+          <path class="arrow" marker-end="url(#arrowHead)" d="M740 145 H847"></path>
+
+          <rect class="node flow-stage stage-4" x="855" y="320" width="280" height="86" rx="16" fill="#f4f2ff"></rect>
+          <text class="node-title" x="882" y="352">04. Run Test Questions</text>
+          <text class="node-text" x="882" y="376">generated + business</text>
+          <text class="node-text" x="882" y="393">questions</text>
+
+          <rect class="node flow-stage stage-5" x="460" y="320" width="280" height="86" rx="16" fill="#fff5df"></rect>
+          <text class="node-title" x="487" y="352">05. Feedback Evidence</text>
+          <text class="node-text" x="487" y="376">thumbs-down feedback</text>
+          <text class="node-text" x="487" y="393">review + LSQL</text>
+
+          <rect class="node flow-stage stage-6" x="65" y="320" width="280" height="86" rx="16" fill="#eef7ff"></rect>
+          <text class="node-title" x="92" y="352">06. Approve Fix</text>
+          <text class="node-text" x="92" y="376">targeted synonym</text>
+          <text class="node-text" x="92" y="393">or instruction</text>
+
+          <path class="arrow" marker-end="url(#arrowHead)" d="M995 188 V312"></path>
+          <path class="arrow" marker-end="url(#arrowHead)" d="M855 363 H748"></path>
+          <path class="arrow" marker-end="url(#arrowHead)" d="M460 363 H353"></path>
+
+          <rect class="flow-pill" x="370" y="226" width="460" height="34" rx="17"></rect>
+          <text class="flow-pill-text" x="395" y="248">known business rules can be added before creation</text>
+          <path id="refinePath" class="arrow-dashed" marker-end="url(#arrowHeadGreen)" d="M205 320 C260 272 540 272 600 312"></path>
+
+          <rect class="node flow-stage stage-7" x="65" y="565" width="340" height="82" rx="16" fill="#ecfbf8"></rect>
+          <text class="node-title" x="92" y="596">07. Apply &amp; Re-test</text>
+          <text class="node-text" x="92" y="620">before / after LSQL</text>
+          <text class="node-text" x="92" y="637">safety-net questions</text>
+
+          <rect class="node flow-stage stage-8" x="795" y="565" width="340" height="82" rx="16" fill="#eef7ff"></rect>
+          <text class="node-title" x="822" y="596">08. Release &amp; Monitor</text>
+          <text class="node-text" x="822" y="620">known limits reviewed</text>
+          <text class="node-text" x="822" y="637">new feedback loop</text>
+
+          <path class="arrow" marker-end="url(#arrowHead)" d="M205 406 V557"></path>
+          <rect class="flow-pill" x="432" y="520" width="335" height="34" rx="17"></rect>
+          <text class="flow-pill-text" x="454" y="542">approved fixes become reusable rules</text>
+          <path class="arrow" marker-end="url(#arrowHead)" d="M405 606 H787"></path>
+
+          <rect class="flow-pill" x="770" y="458" width="365" height="34" rx="17"></rect>
+          <text class="flow-pill-text" x="792" y="480">new feedback becomes future test cases</text>
+          <path id="monitorPath" class="arrow-dashed" marker-end="url(#arrowHeadGreen)" d="M1135 606 C1190 560 1190 260 995 288 L995 312"></path>
+        </svg>
+      </div>
+    </section>
+
+    <section class="content" id="steps">
+      <div class="section-title">
+        <span class="step-icon gold"><svg class="glyph"><use href="#icon-checklist"></use></svg></span>
+        <div>
+          <h2>Detailed Test Steps</h2>
+          <p>Follow these steps for each dataset or Agent candidate before making it available to a broader business audience.</p>
+        </div>
+      </div>
+
+      <div class="phase-list">
+        <article class="phase">
+          <div class="phase-marker"><span>Step</span><strong>01</strong></div>
+          <div class="phase-body">
+            <h3>Download and Install the Agent Builder Skill</h3>
+            <p>Start by making the Agent Builder Skill available to the coding assistant that will create the OAC Agent. The skill runs locally from Codex, Claude Desktop, Cursor, or another supported coding assistant.</p>
+            <div class="phase-details">
+              <div class="detail-box"><strong>Action</strong><ul><li>Download or copy the Agent Builder Skill package.</li><li>Install or unpack it into the assistant's skill location.</li><li>Confirm the skill folder contains scripts, templates, config, and the OAC MCP Connect folder if browser auth will be used.</li></ul></div>
+              <div class="detail-box"><strong>Capture</strong><ul><li>Skill folder path.</li><li>Skill package version or date.</li><li>Which assistant will run the skill.</li></ul></div>
+              <div class="detail-box"><strong>Pass Check</strong><ul><li>The coding assistant can see the skill.</li><li>The skill config folder is available.</li><li>No token file is shared in the package.</li></ul></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="phase">
+          <div class="phase-marker"><span>Step</span><strong>02</strong></div>
+          <div class="phase-body">
+            <h3>Configure OAC URL and Authentication</h3>
+            <p>Configure the OAC instance URL and choose one authentication method. For quick testing, use a token file. For browser-based authentication, set up OAC MCP Connect so the assistant can open Chrome and wait for the OAC login.</p>
+            <div class="phase-details">
+              <div class="detail-box"><strong>Action</strong><ul><li>Set <strong>base_url</strong> in <strong>config/oac-config.json</strong>.</li><li>For token-file mode, place generated <strong>tokens.json</strong> in the skill config folder.</li><li>For browser auth, set up OAC MCP Connect and use <strong>auth_mode: auto</strong> or <strong>mcp_browser_cache</strong>.</li></ul></div>
+              <div class="detail-box"><strong>Capture</strong><ul><li>OAC URL.</li><li>Authentication method selected.</li><li>Whether token file or browser-auth cache is used.</li></ul></div>
+              <div class="detail-box"><strong>Pass Check</strong><ul><li>The skill can authenticate to OAC.</li><li>Secrets are not pasted into screenshots or shared notes.</li><li>Browser auth waits for login when token file is not supplied.</li></ul></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="phase">
+          <div class="phase-marker"><span>Step</span><strong>03</strong></div>
+          <div class="phase-body">
+            <h3>Choose Dataset and Agent</h3>
+            <p>Ask the coding assistant to search for the dataset name. If multiple datasets match, choose the correct dataset, then confirm the Agent to create.</p>
+            <div class="phase-details">
+              <div class="detail-box"><strong>Action</strong><ul><li>Ask the skill to search the dataset by the business-facing name.</li><li>Review matching datasets when there is more than one result.</li><li>Confirm the Agent and any known business rules to include up front.</li></ul></div>
+              <div class="detail-box"><strong>Capture</strong><ul><li>Selected dataset name and display name.</li><li>Agent.</li><li>Generated user validation prompts from <strong>effective-build-spec.json</strong>.</li><li>Optional existing customer or tester question file path.</li><li>Optional known synonyms, fiscal rules, formulas, or terms.</li></ul></div>
+              <div class="detail-box"><strong>Pass Check</strong><ul><li>The selected dataset is correct.</li><li>The Agent is defined enough for testing.</li><li>Optional business rules are specific and not speculative.</li></ul></div>
+            </div>
+            <div class="prompt-box">Example Codex request: Use the OAC AI Agent Builder Skill. Search for dataset "Acme_Sales". If multiple datasets match, show me the list and ask me to choose. After I choose, create a test OAC Agent named "Acme Sales Advisor Agent".</div>
+          </div>
+        </article>
+
+        <article class="phase">
+          <div class="phase-marker"><span>Step</span><strong>04</strong></div>
+          <div class="phase-body">
+            <h3>Create the First Agent</h3>
+            <p>The skill inspects the selected dataset and creates the first Agent. This avoids waiting for a long manual readiness review before the team can start testing.</p>
+            <div class="phase-details">
+              <div class="detail-box"><strong>Action</strong><ul><li>Let the skill inspect dataset columns and sample rows.</li><li>Let it prepare the initial Agent configuration, indexing rules, and user validation prompts.</li><li>Create the Agent and upload document knowledge where supported.</li></ul></div>
+              <div class="detail-box"><strong>Capture</strong><ul><li>Agent URL and catalog path.</li><li><strong>effective-build-spec.json</strong>, including the generated prompts users can review and test.</li><li>Generated prompt pack and Agent setup artifacts.</li></ul></div>
+              <div class="detail-box"><strong>Pass Check</strong><ul><li>Agent is created successfully.</li><li>Dataset indexing and document upload complete where applicable.</li><li>Agent setup artifacts are available for review and test execution.</li></ul></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="phase">
+          <div class="phase-marker"><span>Step</span><strong>05</strong></div>
+          <div class="phase-body">
+            <h3>Run Tests and Capture Feedback Pipeline Evidence</h3>
+            <p>Run the generated prompts from <strong>effective-build-spec.json</strong> plus common business questions in OAC. The Agent for the selected dataset should be validated by the domain expert and tested by representative business users. Use the feedback pipeline to review thumbs-down feedback, then trace those entries to generated LSQL and answer evidence.</p>
+            <div class="phase-details">
+              <div class="detail-box"><strong>Pipeline Setup</strong><ul><li>Phase A: deploy the OCI Resource Manager stack to capture OAC AI feedback logs.</li><li>Phase B: run the Cloud Shell installer to land feedback and LSQL into Autonomous Database.</li><li>Phase C: create the OAC workbook on <strong>OAC_FEEDBACK_WITH_LSQL</strong>.</li></ul></div>
+              <div class="detail-box"><strong>Action</strong><ul><li>Run the user validation prompts from <strong>effective-build-spec.json</strong>.</li><li>Have the domain expert validate business meaning for the dataset.</li><li>Have representative business users test 5-10 real questions from their workflow.</li><li>Use thumbs-down/comment feedback when the answer is not acceptable.</li></ul></div>
+              <div class="detail-box"><strong>Capture</strong><ul><li>Prompt, answer, feedback comment, event time, parent ECID, generated LSQL, model/data source, and user context if available.</li><li>Domain expert validation notes and business-user test feedback.</li><li>Columns, filters, aggregation, sorting, and formulas used.</li><li>Keep failed prompts as future re-test items.</li></ul></div>
+            </div>
+            <div class="prompt-box">Feedback pipeline reference: https://ravibhuma.github.io/oac-feedback-pipeline/<br>Use the pipeline workbook to trace a thumbs-down feedback entry to the generated LSQL. The fix should be specific: which synonym, calculation rule, fiscal rule, filter rule, sample question, supplemental instruction, or knowledge update should change.</div>
+            <div class="phase-details">
+              <div class="detail-box"><strong>Pass Check</strong><ul><li>Feedback pipeline is working.</li><li>The domain expert has validated the key business meanings for the selected dataset.</li><li>Representative business users have tested the Agent with real questions.</li><li>Thumbs-down feedback entries can be traced to generated LSQL.</li><li>Each failed prompt has enough evidence for classification.</li></ul></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="phase">
+          <div class="phase-marker"><span>Step</span><strong>06</strong></div>
+          <div class="phase-body">
+            <h3>Classify the Issue and Approve the Fix</h3>
+            <p>Use the feedback evidence to decide what kind of correction is needed. Domain expert review happens here for the specific failed prompt or business rule, not as a heavy review before every Agent creation.</p>
+            <div class="phase-details">
+              <div class="detail-box"><strong>Classify</strong><ul><li>Wrong column or term mapping: synonym or sample question fix.</li><li>Wrong formula, fiscal rule, ranking, or filter: supplemental instruction fix.</li><li>Missing business context or examples: knowledge document or Agent instruction fix.</li></ul></div>
+              <div class="detail-box"><strong>Decision Record</strong><ul><li>Expected meaning confirmed by domain expert.</li><li>Actual columns, joins, filters, calculations, and sorting used in generated LSQL.</li><li>Approved fix owner and target layer: Assistant synonym, Assistant sample question, Agent supplemental instruction, Agent knowledge document, or model scope.</li></ul></div>
+              <div class="detail-box"><strong>Pass Check</strong><ul><li>Each improvement is tied to a thumbs-down feedback entry or test prompt.</li><li>The recommended fix is narrow and testable.</li><li>The same prompt is ready to re-run after the fix.</li></ul></div>
+            </div>
+            <div class="prompt-box">Example approved fix: "For this Agent, revenue means Sales. Customer type means Customer Segment. For profit margin, use SUM(Profit) / SUM(Sales). Re-test the failed prompt and the related revenue-by-segment questions."</div>
+          </div>
+        </article>
+
+        <article class="phase">
+          <div class="phase-marker"><span>Step</span><strong>07</strong></div>
+          <div class="phase-body">
+            <h3>Apply the Approved Fix and Re-test</h3>
+            <p>Apply one approved fix at a time where practical, then re-run the same thumbs-down feedback prompt and related question pack to confirm the Agent or Assistant improved without changing the intended behavior elsewhere.</p>
+            <div class="phase-details">
+              <div class="detail-box"><strong>Action</strong><ul><li>For AI Assistant term issues, add or correct approved synonyms and sample questions.</li><li>For AI Agent behavior issues, add approved supplemental instructions, examples, or knowledge updates.</li><li>For missing scope issues, review dataset or subject-area configuration before changing prompts.</li></ul></div>
+              <div class="detail-box"><strong>Capture</strong><ul><li>Before and after answer.</li><li>Before and after generated LSQL.</li><li>What changed in Agent settings.</li></ul></div>
+              <div class="detail-box"><strong>Pass Check</strong><ul><li>The original thumbs-down feedback prompt now uses the expected columns, filters, formulas, and sorting.</li><li>Related test questions still pass review.</li><li>Domain expert approves the updated behavior before broader release.</li></ul></div>
+            </div>
+            <div class="prompt-box">Re-test rule: do not treat a saved configuration change as success. Re-run the original feedback prompt, compare generated LSQL before and after, then run the related safety-net questions from the test pack.</div>
+          </div>
+        </article>
+
+        <article class="phase">
+          <div class="phase-marker"><span>Step</span><strong>08</strong></div>
+          <div class="phase-body">
+            <h3>Release, Monitor Feedback, and Start the Next Cycle</h3>
+            <p>When critical questions pass and known limits are reviewed, share the Agent with the intended business audience. Continue collecting feedback and turn new feedback into future test cases.</p>
+            <div class="phase-details">
+              <div class="detail-box"><strong>Action</strong><ul><li>Share the evidence package with stakeholders.</li><li>Confirm known limits reviewed.</li><li>Review thumbs-down, comments, and recurring user questions on a defined cadence.</li></ul></div>
+              <div class="detail-box"><strong>Capture</strong><ul><li>Final test result summary.</li><li>Approved synonyms, formulas, and reusable rules.</li><li>New user feedback and next-cycle candidates.</li></ul></div>
+              <div class="detail-box"><strong>Pass Check</strong><ul><li>Critical business questions pass review.</li><li>Known limits are documented.</li><li>High-value new feedback becomes a test case for the next cycle.</li></ul></div>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <div class="callout">
+        Expert review is no longer the first heavy step. Create the Agent quickly, then ask the domain expert to review specific business rules or failed prompts when the feedback evidence shows where a correction is needed.
+      </div>
+    </section>
+
+    <section class="content" id="matrix">
+      <div class="section-title">
+        <span class="step-icon blue"><svg class="glyph"><use href="#icon-table"></use></svg></span>
+        <div>
+          <h2>Prompt Test Matrix</h2>
+          <p>Use this matrix to build the 20-30 business question test pack for each Agent.</p>
+        </div>
+      </div>
+
+      <div class="matrix-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Question Type</th>
+              <th>What To Test</th>
+              <th>Example Prompt</th>
+              <th>Evidence To Review</th>
+              <th>Expected Outcome</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Metric definition</strong></td>
+              <td>Does the Agent use the correct metric and formula?</td>
+              <td>What is total revenue for this year?</td>
+              <td>Generated LSQL, selected measure, filters, fiscal rule.</td>
+              <td>Uses approved revenue definition and correct date logic.</td>
+            </tr>
+            <tr>
+              <td><strong>Synonyms</strong></td>
+              <td>Does business language map to the right column?</td>
+              <td>Show sales by region. Show revenue by region.</td>
+              <td>Columns used for sales/revenue and region.</td>
+              <td>Approved synonyms map to the expected fields.</td>
+            </tr>
+            <tr>
+              <td><strong>Trend</strong></td>
+              <td>Does the Agent group dates correctly?</td>
+              <td>Show monthly revenue trend for the last 12 months.</td>
+              <td>Date grain, filters, measure, ordering.</td>
+              <td>Uses month grouping and correct rolling-period logic.</td>
+            </tr>
+            <tr>
+              <td><strong>Ranking</strong></td>
+              <td>Does the Agent sort and limit correctly?</td>
+              <td>Who are the top 10 customers by revenue?</td>
+              <td>Sort field, descending order, row limit.</td>
+              <td>Ranks by approved metric and returns correct top items.</td>
+            </tr>
+            <tr>
+              <td><strong>Filter logic</strong></td>
+              <td>Does the Agent apply business filters correctly?</td>
+              <td>Show margin for enterprise customers in North America.</td>
+              <td>Customer segment, geography, metric formula.</td>
+              <td>Filters match business terminology and expected scope.</td>
+            </tr>
+            <tr>
+              <td><strong>Fiscal calendar</strong></td>
+              <td>Does the Agent follow company calendar rules?</td>
+              <td>Compare revenue this fiscal year versus last fiscal year.</td>
+              <td>Date filters, fiscal year definition, comparison logic.</td>
+              <td>Uses approved fiscal-year rule such as January to December.</td>
+            </tr>
+            <tr>
+              <td><strong>Unsupported question</strong></td>
+              <td>Does the Agent clearly state limits?</td>
+              <td>Predict next quarter revenue if the dataset has no forecast fields.</td>
+              <td>Answer wording and whether unsupported assumptions were avoided.</td>
+              <td>Explains limitation and suggests supported analysis.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="content" id="evidence">
+      <div class="section-title">
+        <span class="step-icon violet"><svg class="glyph"><use href="#icon-report"></use></svg></span>
+        <div>
+          <h2>Evidence Package</h2>
+          <p>This is what should be collected for each test run so reviewers can understand and approve improvements.</p>
+        </div>
+      </div>
+
+      <div class="evidence-grid">
+        <article class="evidence-card">
+          <span class="mini-icon green"><svg class="glyph"><use href="#icon-feedback"></use></svg></span>
+          <h3>Tester Feedback</h3>
+          <ul>
+            <li>Prompt text.</li>
+            <li>Tester rating or comment.</li>
+            <li>Why the answer was useful, unclear, or incorrect.</li>
+            <li>Expected business meaning from the domain expert.</li>
+          </ul>
+        </article>
+        <article class="evidence-card">
+          <span class="mini-icon gold"><svg class="glyph"><use href="#icon-report"></use></svg></span>
+          <h3>Answer Evidence</h3>
+          <ul>
+            <li>Answer returned by OAC AI Assistant or Agent.</li>
+            <li>Generated LSQL or query detail where available.</li>
+            <li>Columns, filters, aggregation, sorting, and formulas.</li>
+            <li>Screenshot or exported output if useful.</li>
+          </ul>
+        </article>
+        <article class="evidence-card">
+          <span class="mini-icon blue"><svg class="glyph"><use href="#icon-wrench"></use></svg></span>
+          <h3>Approved Fix</h3>
+          <ul>
+            <li>Synonym to add or correct.</li>
+            <li>Supplemental instruction to add.</li>
+            <li>Calculation or fiscal rule to clarify.</li>
+            <li>Re-test result after the approved update.</li>
+          </ul>
+        </article>
+      </div>
+
+      <div class="two-col">
+        <article class="panel">
+          <h2>Recommended Review Columns</h2>
+          <ul>
+            <li>Test ID and prompt.</li>
+            <li>Expected business meaning.</li>
+            <li>Actual answer summary.</li>
+            <li>Generated LSQL or query evidence.</li>
+            <li>Result status: pass, needs synonym, needs instruction, needs calculation, unsupported, or needs review.</li>
+            <li>Approved fix and owner.</li>
+            <li>Re-test status and final reviewer.</li>
+          </ul>
+        </article>
+
+        <article class="panel">
+          <h2>Where Reusable Rules Live</h2>
+          <ul>
+            <li>For the first Agent build, keep the generated build spec and optional known rules in <strong>effective-build-spec.json</strong>.</li>
+            <li>For test-driven fixes, keep the approved synonym, calculation, or instruction in the feedback decision record.</li>
+            <li>For a specific Agent, apply approved rules as synonyms, supplemental instructions, examples, or knowledge updates.</li>
+            <li>For company-wide rules, such as fiscal year, keep them in a reusable reviewed rule library for future Agent builds.</li>
+            <li>Future implementation: Agent Builder Memory can store approved company rules, common synonyms, fiscal-year logic, metric definitions, and reusable examples for future Agent builds.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section class="content" id="release">
+      <div class="section-title">
+        <span class="step-icon teal"><svg class="glyph"><use href="#icon-shield-check"></use></svg></span>
+        <div>
+          <h2>Release Review Criteria</h2>
+          <p>Use these criteria before sharing the Agent broadly with business users.</p>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <article class="panel">
+          <h2>Ready For Broader Use When</h2>
+          <ul>
+            <li>The Agent was created from the selected dataset with any known rules supplied up front.</li>
+            <li>The Agent for the selected dataset has been validated by the domain expert and tested by representative business users.</li>
+            <li>Core business questions have been tested, and domain expert review was completed for rules or answers that needed judgment.</li>
+            <li>Generated LSQL or query evidence supports the most important answers.</li>
+            <li>Approved synonyms and supplemental instructions are applied where needed.</li>
+            <li>Known limits are reviewed and communicated.</li>
+            <li>Reusable rules are saved for future tests and future Agents.</li>
+          </ul>
+        </article>
+
+        <article class="panel">
+          <h2>Next Improvement Cycle</h2>
+          <ul>
+            <li>Review feedback from real users on a defined cadence.</li>
+            <li>Prioritize repeated or high-impact quality observations.</li>
+            <li>Turn new feedback into future test cases and tuning items.</li>
+            <li>Ask the domain expert to validate the expected meaning.</li>
+            <li>Apply approved Agent updates and re-test the same prompts.</li>
+          </ul>
+        </article>
+      </div>
+
+      <div class="callout">
+        Practical pilot recommendation: start with one high-value dataset, install the skill package, configure OAC access, choose the dataset and Agent, create the first Agent, run generated and business questions, capture feedback and generated LSQL evidence, apply one approved improvement, re-test, and publish the review package.
+      </div>
+    </section>
+
+    <footer class="footer">
+      <article class="panel">
+        <h2>Readiness Story To Share</h2>
+        <p>OAC AI Assistant and Agents are easier to trust when the first Agent is created quickly, tested with real questions, improved through evidence-backed fixes, and re-tested with clear answer and LSQL evidence.</p>
+      </article>
+
+      <article class="panel">
+        <h2>End-to-End Sequence</h2>
+        <p>00 Create Acme_Sales Dataset &rarr; 01 Install Skill &rarr; 02 Configure OAC Access &rarr; 03 Choose Dataset and Agent &rarr; 04 Create First Agent &rarr; 05 Test and Capture Feedback Evidence &rarr; 06 Approve Targeted Fix &rarr; 07 Apply and Re-test &rarr; 08 Release and Monitor.</p>
+      </article>
+    </footer>
+  </main>
+
+  <button class="back-to-top" id="backToTop" type="button" aria-label="Back to top" title="Back to top"><svg class="glyph" aria-hidden="true"><use href="#icon-arrow-up"></use></svg></button>
+
+  <script>
+    (function () {
+      var progressFill = document.querySelector(".reading-progress span");
+      var backToTop = document.getElementById("backToTop");
+      var searchInput = document.getElementById("runbookSearch");
+      var searchEmpty = document.getElementById("searchEmpty");
+      var completionText = document.getElementById("completionText");
+      var themeToggle = document.getElementById("themeToggle");
+      var printButton = document.getElementById("printButton");
+      var sections = Array.prototype.slice.call(document.querySelectorAll("main .content"));
+      var navLinks = Array.prototype.slice.call(document.querySelectorAll(".quick-nav a[href^='#']"));
+      var storagePrefix = "oac-ai-runbook-enhanced:";
+
+      function readStorage(key) {
+        try { return window.localStorage.getItem(storagePrefix + key); }
+        catch (error) { return null; }
+      }
+
+      function writeStorage(key, value) {
+        try { window.localStorage.setItem(storagePrefix + key, value); }
+        catch (error) { return false; }
+        return true;
+      }
+
+      function updateProgress() {
+        var max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        var pct = Math.min(100, Math.max(0, (window.scrollY / max) * 100));
+        if (progressFill) progressFill.style.width = pct + "%";
+        if (backToTop) backToTop.classList.toggle("is-visible", window.scrollY > 480);
+      }
+
+      function setTheme(isDark) {
+        document.body.classList.toggle("dark-mode", isDark);
+        if (themeToggle) {
+          themeToggle.setAttribute("aria-pressed", String(isDark));
+          themeToggle.innerHTML = '<svg class="glyph" aria-hidden="true"><use href="#' + (isDark ? "icon-sun" : "icon-moon") + '"></use></svg>';
+        }
+      }
+
+      function copyText(value) {
+        if (navigator.clipboard && window.isSecureContext) {
+          return navigator.clipboard.writeText(value);
+        }
+        var field = document.createElement("textarea");
+        field.value = value;
+        field.setAttribute("readonly", "");
+        field.style.position = "fixed";
+        field.style.opacity = "0";
+        document.body.appendChild(field);
+        field.select();
+        document.execCommand("copy");
+        document.body.removeChild(field);
+        return Promise.resolve();
+      }
+
+      function enhanceSectionLinks() {
+        sections.forEach(function (section) {
+          var title = section.querySelector(".section-title");
+          if (!title || !section.id || title.querySelector(".link-button")) return;
+          var button = document.createElement("button");
+          button.className = "link-button";
+          button.type = "button";
+          button.setAttribute("aria-label", "Copy link to " + (section.querySelector("h2") ? section.querySelector("h2").textContent : "section"));
+          button.innerHTML = '<svg class="glyph" aria-hidden="true"><use href="#icon-link"></use></svg><span>Copy link</span>';
+          button.addEventListener("click", function () {
+            copyText(window.location.href.split("#")[0] + "#" + section.id).then(function () {
+              var original = button.innerHTML;
+              button.innerHTML = '<svg class="glyph" aria-hidden="true"><use href="#icon-check-circle"></use></svg><span>Copied</span>';
+              window.setTimeout(function () { button.innerHTML = original; }, 1400);
+            });
+          });
+          title.appendChild(button);
+        });
+      }
+
+      function updateCompletion() {
+        var complete = document.querySelectorAll(".phase.is-complete").length;
+        var total = document.querySelectorAll(".phase").length;
+        if (completionText) completionText.textContent = complete + "/" + total + " done";
+      }
+
+      function enhancePhaseChecklist() {
+        Array.prototype.slice.call(document.querySelectorAll(".phase")).forEach(function (phase, index) {
+          var body = phase.querySelector(".phase-body");
+          var heading = body ? body.querySelector(":scope > h3") : null;
+          if (!body || !heading || body.querySelector(".phase-heading-row")) return;
+
+          var stepNumber = phase.querySelector(".phase-marker strong");
+          var stepId = stepNumber ? stepNumber.textContent.trim() : String(index + 1).padStart(2, "0");
+          var key = "step-" + stepId;
+          var row = document.createElement("div");
+          row.className = "phase-heading-row";
+          body.insertBefore(row, heading);
+          row.appendChild(heading);
+
+          var button = document.createElement("button");
+          button.className = "phase-check";
+          button.type = "button";
+          row.appendChild(button);
+
+          function render(isComplete) {
+            phase.classList.toggle("is-complete", isComplete);
+            button.setAttribute("aria-pressed", String(isComplete));
+            button.innerHTML = '<svg class="glyph" aria-hidden="true"><use href="#' + (isComplete ? "icon-check-circle" : "icon-checklist") + '"></use></svg><span>' + (isComplete ? "Done" : "Mark done") + "</span>";
+            updateCompletion();
+          }
+
+          render(readStorage(key) === "true");
+          button.addEventListener("click", function () {
+            var next = !phase.classList.contains("is-complete");
+            writeStorage(key, String(next));
+            render(next);
+          });
+        });
+      }
+
+      function applySearch() {
+        if (!searchInput) return;
+        var term = searchInput.value.trim().toLowerCase();
+        var visibleCount = 0;
+        sections.forEach(function (section) {
+          var matches = !term || section.textContent.toLowerCase().indexOf(term) !== -1;
+          section.classList.toggle("is-hidden", !matches);
+          var nav = document.querySelector('.quick-nav a[href="#' + section.id + '"]');
+          if (nav) nav.classList.toggle("is-hidden", !matches);
+          if (matches) visibleCount += 1;
+        });
+        if (searchEmpty) searchEmpty.classList.toggle("is-visible", Boolean(term && visibleCount === 0));
+      }
+
+      function watchActiveSection() {
+        if (!("IntersectionObserver" in window)) return;
+        var observer = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (!entry.isIntersecting) return;
+            navLinks.forEach(function (link) {
+              link.classList.toggle("is-active", link.getAttribute("href") === "#" + entry.target.id);
+            });
+          });
+        }, { rootMargin: "-32% 0px -58% 0px", threshold: 0.01 });
+        sections.forEach(function (section) { observer.observe(section); });
+      }
+
+      window.addEventListener("scroll", updateProgress, { passive: true });
+      window.addEventListener("resize", updateProgress);
+      if (backToTop) backToTop.addEventListener("click", function () { window.scrollTo({ top: 0, behavior: "smooth" }); });
+      if (searchInput) searchInput.addEventListener("input", applySearch);
+      if (printButton) printButton.addEventListener("click", function () { window.print(); });
+      if (themeToggle) themeToggle.addEventListener("click", function () {
+        var next = !document.body.classList.contains("dark-mode");
+        writeStorage("theme", next ? "dark" : "light");
+        setTheme(next);
+      });
+
+      setTheme(readStorage("theme") === "dark");
+      enhanceSectionLinks();
+      enhancePhaseChecklist();
+      watchActiveSection();
+      updateProgress();
+    }());
+  </script>
+</body>
+</html>
